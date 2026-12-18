@@ -107,8 +107,10 @@ Run these in order, with the repo's `.venv` as the kernel (it has `aieng.advance
 | --- | --- | --- |
 | `00_prepare_data.ipynb` | Optionally runs the crawler (`RUN_CRAWL`), merges the crawl with the shipped silver pages into `data/prepared/corpus.jsonl`, builds `data/prepared/queries.jsonl` from both labelled sets, and prints how many questions the corpus can answer | Only with `RUN_CRAWL=True` |
 | `01_harness_and_baseline.ipynb` | Scores BM25 and (with `RUN_DENSE=True`) a dense model and a BM25+dense hybrid (weighted RRF, weight sweep) at page level, by set and language; compares chunk sizes at equal text budget; adds fact-level scores for silver; lists misses | Only the dense model download |
+| `02_language_specific_model.ipynb` | Compares the baseline and French-/bilingual-focused dense models, their BM25 hybrids, chunk sizes, and silver fact-level retrieval | Downloads selected embedding models unless matching rankings are cached |
+| `03_agentic_retrieval.ipynb` | Compares bounded multi-hop search/read/reflect retrieval against notebook 02's best dense+BM25 hybrid on a sampled set, with page-level scores and trace inspection | Requires notebook 02's ranking cache; only loads the embedding model and calls the generation model when `RUN_AGENTIC=True` |
 
-`faq_baseline.py` holds the helpers both use. Both notebooks are saved with outputs from a run on the shipped pages only (no crawl): 100 pages, 526 of 687 questions answerable, BM25 hit@10 0.884 (the dense and hybrid sections are saved without results, because they need the embedding model). Those numbers change when the crawl grows the corpus, so re-run both notebooks after every crawl.
+`faq_baseline.py` holds helpers shared by the experiment notebooks. Saved outputs are historical and depend on the prepared corpus snapshot; rerun the experiment you want after changing or refreshing the prepared data. The agentic notebook has no saved live results: its model calls are opt-in, while its hybrid control is assembled locally from cached dense rankings and freshly computed BM25 rankings.
 
 ## 4. Refreshing the test data from the platform
 
